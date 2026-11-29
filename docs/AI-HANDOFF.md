@@ -399,3 +399,8 @@ User requested cloud continuation before shutting down the PC. Local ownership i
 - State/API touched: wraps `studio.libOpen`; temporarily uses `welcomeViewport`, stage style, `core.planet.userRotY/rotYT/userRotX/rotXT/zoomT`, `studio.x/y/vx/vy/gravity`, all restored in `finally`. localStorage key `cerebra-deskbuddy-host`.
 - Device protocol: pop-up `http://<host>/receive` posts `{source:'deskbuddy',type:'deskbuddy-ready'}`; page posts `{type:'deskbuddy-cerebra',id,name,frames:[ArrayBuffer…]}`; device page replies `deskbuddy-progress/done/error`. Device REST: `POST /api/begin?id&n&name`, `POST /api/frame?id&i` (multipart `f`), `POST /api/end?id`.
 - Follow-up: Thai label for the button via `studio-guide-language.js` if wanted; optional per-work frame count/quality.
+
+## 2026-11-30 Bangkok — Claude — Desk Buddy send: current state
+
+- Send to Desk Buddy captures 180 angles (2°) as 400×400 crops at (40,40) + one 480×480 background, JPEG q .8, for Desk Buddy firmware ≥ 0.4 (2 works per board). The device page opens as a small pop-up so Chrome keeps drawing the Studio while capturing (full-size pop-ups throttle the Studio to ~1 fps).
+- No open Desk Buddy work on this repo after this change; firmware lives on the user's PC (Documents/Arduino/DeskBuddy).

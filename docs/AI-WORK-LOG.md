@@ -480,3 +480,10 @@ PR356 source2f4136d Build38128063545 and full five-view UI38128048846 allPASS/er
 - User chose finer steps after the device still shimmered at 5° (the core's fur moves ~8 px between 5° frames, so neighbouring frames do not crossfade cleanly).
 - `src/effects/deskbuddy-send.js`: default 180 angles (2°); frame 0 also yields one full 480×480 background JPEG; every angle is sent as a 400×400 crop at (40,40) (JPEG q .8). Payload adds `bg` and `crop`; the device must report version ≥ 0.4 (Desk Buddy firmware 0.4 stores 2 works of ~5 MB and composites crop over background), otherwise the dialog asks for a firmware update.
 - Validation: `node --check`; local build; headless Chromium end-to-end (24 angles) to a stand-in device implementing the 0.4 routes: success; 24 × 400×400 crops + 1 × 480×480 background received; Studio state, `performance.now` and `frozen` restored; no page errors.
+
+## 2026-11-30 Bangkok — Claude — Send to Desk Buddy: keep Studio drawing while it renders
+
+- Symptom: on the user's PC (Chrome, RTX 3060) the 180-angle render ran at ~6 s per angle and the helper gave up at 33 %.
+- Cause (Chrome trace + rAF probe): the Desk Buddy page was opened with plain `window.open` at the tap, which gives a full-size window over the Studio. Chrome then issued BeginFrames to the covered Studio only once a second (main thread ~30 % busy, GPU idle). Without the pop-up 4 angles took 5.5 s; with the old pop-up 26 s.
+- Fix in `src/effects/deskbuddy-send.js`: the device page opens as a small pop-up window (420×320, top-right) so the Studio stays visible; if a browser opens it as a tab anyway (Studio becomes hidden), it is closed and the existing "Open Desk Buddy" button connects after rendering. Retry/Open buttons use the same helper.
+- Validation: `node --check`; local build; headless Chromium end-to-end (24 angles) to the stand-in 0.4 device: success, state restored, no page errors. Real Chrome on the user's PC against the live site with the same pop-up features patched in: no once-a-second stall (4 angles 12.5 s vs 26 s).
