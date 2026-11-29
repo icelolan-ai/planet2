@@ -70,12 +70,21 @@
     const before = { state: s.snapshot(), subject: s.subject, core: { snap: window.CerebraTune?.snapshot(), fx: PLANETS.fx(s) },
       time: s.timelineTime, preview: s.timelinePreview, playing: s.timelinePlaying, stageStyle: s.stage.getAttribute('style'),
       x: s.x, y: s.y, vx: s.vx, vy: s.vy, gravity: s.gravity, frozen: s.frozen, spin: a.core.spin.rotation.y, rotY: P.rotYT, rotYv: P.userRotY, rotX: P.rotXT, rotXv: P.userRotX, zoom: P.zoomT };
-    const frames = [], FRAMES = frameCount();
+    const frames = [], FRAMES = frameCount(), calm = {};
     try {
       s.welcomeViewport = { w: SIZE, h: SIZE }; s.gravity = false;
       // Stop the core's own spin and animation clock while capturing, so the only change between frames is
       // the exact 360/N turn below (otherwise uneven capture times make the turn-table jump on the device).
       s.frozen = true;
+      // Shell meshes turn by performance.now(), and hover/selection glow or the pointer field can light the
+      // core up: hold all of it still so consecutive frames differ only by the turn.
+      const tFix = performance.now();
+      performance.now = () => tFix;
+      calm.hover = P.hover; calm.selected = P.selected; calm.ptrMode = P.ptrMode;
+      P.hover = P.selected = null; P.ptrMode = 0;
+      if (P.uPtrAmt) P.uPtrAmt.value = 0;
+      if (P.uPulse) P.uPulse.value = 0;
+      [...(P.shells || []), P.bandItem, ...(P.runners || [])].forEach(it => { if (it) it.hi = 0; });
       Object.assign(s.stage.style, { width: SIZE + 'px', height: SIZE + 'px', right: 'auto', bottom: 'auto' });
       a.resize();
       s.setSubject(w.subject ?? -1); s.restore(w.state); if (w.pl) s.showPlanet(w.pl);
@@ -99,6 +108,8 @@
         onProgress((k + 1) / FRAMES);
       }
     } finally {
+      delete performance.now;            // back to the native Performance.prototype.now
+      if ('ptrMode' in calm) { P.hover = calm.hover; P.selected = calm.selected; P.ptrMode = calm.ptrMode; }
       s.welcomeViewport = null;
       if (before.stageStyle === null) s.stage.removeAttribute('style'); else s.stage.setAttribute('style', before.stageStyle);
       s.shift = null; a.resize();
