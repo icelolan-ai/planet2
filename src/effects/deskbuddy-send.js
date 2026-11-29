@@ -69,21 +69,26 @@
     const a = s.app, P = a.core.planet;
     const before = { state: s.snapshot(), subject: s.subject, core: { snap: window.CerebraTune?.snapshot(), fx: PLANETS.fx(s) },
       time: s.timelineTime, preview: s.timelinePreview, playing: s.timelinePlaying, stageStyle: s.stage.getAttribute('style'),
-      x: s.x, y: s.y, vx: s.vx, vy: s.vy, gravity: s.gravity, rotY: P.rotYT, rotYv: P.userRotY, rotX: P.rotXT, rotXv: P.userRotX, zoom: P.zoomT };
+      x: s.x, y: s.y, vx: s.vx, vy: s.vy, gravity: s.gravity, frozen: s.frozen, spin: a.core.spin.rotation.y, rotY: P.rotYT, rotYv: P.userRotY, rotX: P.rotXT, rotXv: P.userRotX, zoom: P.zoomT };
     const frames = [], FRAMES = frameCount();
     try {
       s.welcomeViewport = { w: SIZE, h: SIZE }; s.gravity = false;
+      // Stop the core's own spin and animation clock while capturing, so the only change between frames is
+      // the exact 360/N turn below (otherwise uneven capture times make the turn-table jump on the device).
+      s.frozen = true;
       Object.assign(s.stage.style, { width: SIZE + 'px', height: SIZE + 'px', right: 'auto', bottom: 'auto' });
       a.resize();
       s.setSubject(w.subject ?? -1); s.restore(w.state); if (w.pl) s.showPlanet(w.pl);
       s.setSubjectVisible?.(true, true);
       P.rotXT = P.userRotX = 0;
       await frame(); await wait(400);
+      const spin0 = a.core.spin.rotation.y;
       const base = P.userRotY, out = document.createElement('canvas'); out.width = out.height = SIZE;
       const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
       for (let k = 0; k < FRAMES; k++) {
         P.rotYT = P.userRotY = base + k * 2 * Math.PI / FRAMES;
         s.x = s.y = s.vx = s.vy = 0;
+        a.core.spin.rotation.y = spin0;        // belt and braces: same spin for every frame
         await frame();
         const cap = await a.capture({ type: 'image/png', scale: 2, transparent: false });
         if (!cap || !cap.blob) throw Error('Capture failed');
@@ -99,7 +104,7 @@
       s.shift = null; a.resize();
       s.setSubject(before.subject); s.restore(before.state); s.showPlanet(before.core);
       s.timelineTime = before.time; s.timelinePreview = before.preview; s.timelinePlaying = before.playing;
-      Object.assign(s, { x: before.x, y: before.y, vx: before.vx, vy: before.vy, gravity: before.gravity });
+      Object.assign(s, { x: before.x, y: before.y, vx: before.vx, vy: before.vy, gravity: before.gravity, frozen: before.frozen });
       P.rotYT = before.rotY; P.userRotY = before.rotYv; P.rotXT = before.rotX; P.userRotX = before.rotXv; P.zoomT = before.zoom;
     }
     return frames;
