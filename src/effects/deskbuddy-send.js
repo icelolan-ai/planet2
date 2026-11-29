@@ -1,13 +1,14 @@
 /* Library → Send to Desk Buddy.
-   Renders a Library work as a 72-frame turn-table (480×480 JPEG, the core centred, no poster text) with the
+   Renders a Library work as a 180-frame turn-table (2° steps; one 480×480 background JPEG plus a 400×400
+   crop around the centred core per step, no poster text) with the
    native Studio renderer and hands it to a Desk Buddy (ESP32-S3 desk toy) on the same Wi-Fi.
    The page is https and the device is plain http on the LAN, so frames travel by window.postMessage to the
    device's own /receive page (opened as a popup), which uploads them to the device from its own origin.
    Native Studio state, stage size, camera turn and timeline are restored in `finally`. */
 (() => {
   if (window.__deskBuddySend) return; window.__deskBuddySend = true;
-  const SIZE = 480, QUALITY = .82, HOST_KEY = 'cerebra-deskbuddy-host';
-  const frameCount = () => Math.max(8, Math.min(180, window.__deskBuddyFrames || 72));   // QA may lower it
+  const SIZE = 480, QUALITY = .8, CROP = { x: 40, y: 40, w: 400, h: 400 }, MIN_DEVICE = 0.4, HOST_KEY = 'cerebra-deskbuddy-host';
+  const frameCount = () => Math.max(8, Math.min(180, window.__deskBuddyFrames || 180));   // QA may lower it
   const host = () => { try { return localStorage.getItem(HOST_KEY) || 'deskbuddy.local'; } catch (_) { return 'deskbuddy.local'; } };
   const setHost = h => { try { localStorage.setItem(HOST_KEY, h); } catch (_) {} };
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -94,6 +95,9 @@
       const spin0 = a.core.spin.rotation.y;
       const base = P.userRotY, out = document.createElement('canvas'); out.width = out.height = SIZE;
       const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+      const crop = document.createElement('canvas'); crop.width = CROP.w; crop.height = CROP.h;
+      const gc = crop.getContext('2d');
+      const jpeg = c => new Promise(r => c.toBlob(r, 'image/jpeg', QUALITY)).then(b => b.arrayBuffer());
       for (let k = 0; k < FRAMES; k++) {
         P.rotYT = P.userRotY = base + k * 2 * Math.PI / FRAMES;
         s.x = s.y = s.vx = s.vy = 0;
@@ -103,8 +107,9 @@
         if (!cap || !cap.blob) throw Error('Capture failed');
         const bmp = await createImageBitmap(cap.blob);
         g.drawImage(bmp, 0, 0, SIZE, SIZE); bmp.close?.();
-        const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', QUALITY));
-        frames.push(await blob.arrayBuffer());
+        if (k === 0) frames.bg = await jpeg(out);            // full background, sent once
+        gc.drawImage(out, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, CROP.w, CROP.h);
+        frames.push(await jpeg(crop));
         onProgress((k + 1) / FRAMES);
       }
     } finally {
@@ -162,8 +167,13 @@
           ui.actions('');
         }
         ui.msg(`Looking for Desk Buddy at ${host()}…`); ui.sub('Desk Buddy and this device must be on the same Wi-Fi.');
-        try { await waitReady(win, 20000); break; }
-        catch (_) {
+        try {
+          const dev = await waitReady(win, 20000);
+          if (!(parseFloat(dev.version) >= MIN_DEVICE)) throw Error('old-device');
+          break;
+        }
+        catch (err) {
+          if (err.message === 'old-device') throw Error('This Desk Buddy needs a firmware update before it can show Cerebra works.');
           ui.msg('Desk Buddy was not found.');
           ui.sub('Check it is switched on and on the same Wi-Fi. If deskbuddy.local does not open, type the IP address shown on Desk Buddy.');
           await new Promise(r => {
@@ -175,9 +185,9 @@
           if (busy === 'cancel') throw Error('cancel');
         }
       }
-      ui.msg(`Sending “${name}”…`); ui.sub(`${frames.length} frames · ${(frames.reduce((n, f) => n + f.byteLength, 0) / 1048576).toFixed(1)} MB`);
+      ui.msg(`Sending “${name}”…`); ui.sub(`${frames.length} angles · ${((frames.reduce((n, f) => n + f.byteLength, 0) + frames.bg.byteLength) / 1048576).toFixed(1)} MB`);
       const id = String(w.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) || String(Date.now());
-      await upload(win, { type: 'deskbuddy-cerebra', id, name, frames }, frames, p => ui.bar(.6 + p * .4));
+      await upload(win, { type: 'deskbuddy-cerebra', id, name, frames: [...frames], bg: frames.bg, crop: CROP }, [...frames, frames.bg], p => ui.bar(.6 + p * .4));
       ui.bar(1); ui.msg(`“${name}” is on your Desk Buddy ✓`); ui.sub('It opens there with the loader. Hold the side button and swipe to switch between works.');
       ui.actions('<button type="button" class="st-btn is-primary">Done</button>').firstChild.onclick = ui.close;
     } catch (e) {
