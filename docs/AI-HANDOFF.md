@@ -391,3 +391,11 @@ For each completed change leave a short note covering:
 ## 2026-10-11 Asia/Bangkok — Rocket cloud takeover
 
 User requested cloud continuation before shutting down the PC. Local ownership is released for cloud takeover. All implementation and QA source is published on feat/studio-rockets-20261011; checkpoint before this note: 8cd48d8ce3e974f9b350eb34426e2d926ec3125c. PR #348 is merged and deployed. Follow-up PR #349 remains draft; do not duplicate it. Latest local reset-preservation QA passed at desktop 1440x900 (including native PNG export) and mobile 390x844, with errors []. Remaining: inspect latest CI, review/merge #349, wait for generated main build and Pages, rerun deployed desktop/mobile QA and resolve any actual resource errors, then record release/handoff. Earlier deployed baseline QA reported resource 404s; favicon was identified separately, but all other failures must still be investigated. Physical Safari/device performance and long video export remain untested. Local generated index/assets changes are build output only and are not committed. Continue from the remote branch, read current repo instructions, and publish the cloud ownership claim before editing.
+
+## 2026-11-30 Bangkok — Claude — Library: Send to Desk Buddy
+
+- Feature: Library card button **Send to Desk Buddy** renders the work as a 72-frame 480×480 turn-table of the core (no poster text) and delivers it to a Desk Buddy ESP32 on the same Wi-Fi.
+- Files: `src/effects/deskbuddy-send.js` (new), `src/build_web.py` (effect order). No template change.
+- State/API touched: wraps `studio.libOpen`; temporarily uses `welcomeViewport`, stage style, `core.planet.userRotY/rotYT/userRotX/rotXT/zoomT`, `studio.x/y/vx/vy/gravity`, all restored in `finally`. localStorage key `cerebra-deskbuddy-host`.
+- Device protocol: pop-up `http://<host>/receive` posts `{source:'deskbuddy',type:'deskbuddy-ready'}`; page posts `{type:'deskbuddy-cerebra',id,name,frames:[ArrayBuffer…]}`; device page replies `deskbuddy-progress/done/error`. Device REST: `POST /api/begin?id&n&name`, `POST /api/frame?id&i` (multipart `f`), `POST /api/end?id`.
+- Follow-up: Thai label for the button via `studio-guide-language.js` if wanted; optional per-work frame count/quality.

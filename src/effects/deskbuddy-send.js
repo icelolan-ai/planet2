@@ -1,0 +1,179 @@
+/* Library → Send to Desk Buddy.
+   Renders a Library work as a 72-frame turn-table (480×480 JPEG, the core centred, no poster text) with the
+   native Studio renderer and hands it to a Desk Buddy (ESP32-S3 desk toy) on the same Wi-Fi.
+   The page is https and the device is plain http on the LAN, so frames travel by window.postMessage to the
+   device's own /receive page (opened as a popup), which uploads them to the device from its own origin.
+   Native Studio state, stage size, camera turn and timeline are restored in `finally`. */
+(() => {
+  if (window.__deskBuddySend) return; window.__deskBuddySend = true;
+  const SIZE = 480, QUALITY = .82, HOST_KEY = 'cerebra-deskbuddy-host';
+  const frameCount = () => Math.max(8, Math.min(180, window.__deskBuddyFrames || 72));   // QA may lower it
+  const host = () => { try { return localStorage.getItem(HOST_KEY) || 'deskbuddy.local'; } catch (_) { return 'deskbuddy.local'; } };
+  const setHost = h => { try { localStorage.setItem(HOST_KEY, h); } catch (_) {} };
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function boot() {
+    const s = window.__cerebra?.studio;
+    if (!s || typeof s.libOpen !== 'function' || !s.el) { setTimeout(boot, 150); return; }
+    const style = document.createElement('style');
+    style.textContent = `
+    .db-send{white-space:nowrap}
+    .db-box{position:fixed;inset:0;z-index:2000;pointer-events:auto;display:grid;place-items:center;background:#05070acc}
+    .db-card{width:min(360px,calc(100vw - 32px));background:#151a26;color:#dfe4ea;border:1px solid #ffffff1f;border-radius:14px;padding:20px 20px 18px;font:14px var(--f-sans,system-ui);box-shadow:0 24px 60px #0008}
+    .db-card h3{margin:0 0 4px;font:400 26px var(--f-display,sans-serif);letter-spacing:.02em}
+    .db-card p{margin:6px 0;color:#a2a9b2;line-height:1.45}
+    .db-track{height:2px;background:#ffffff1a;margin:14px 0 6px;overflow:hidden}.db-track i{display:block;height:100%;width:0;background:#ff4655;transition:width .15s}
+    .db-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .db-row input{flex:1 1 140px;min-width:0;background:#252c3b;color:#f0f3fa;border:1px solid #ffffff26;border-radius:8px;padding:8px 10px;font:inherit}
+    .db-card .st-btn{min-height:38px}`;
+    document.head.append(style);
+
+    const open0 = s.libOpen.bind(s);
+    s.libOpen = function (on) {
+      const r = open0(on);
+      if (on) {
+        const works = this.libEntries();
+        this.el.querySelectorAll('[data-lib-track] .st-lib-card').forEach(card => {
+          const row = card.querySelector('.st-lib-info div');
+          if (!row || row.querySelector('[data-db-send]')) return;
+          const w = works.find(x => String(x.id) === card.dataset.id); if (!w) return;
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'st-btn db-send'; b.dataset.dbSend = ''; b.textContent = 'Send to Desk Buddy';
+          b.title = 'Show this work on your Desk Buddy (same Wi-Fi)';
+          b.onclick = e => { e.stopPropagation(); send(s, w); };
+          row.append(b);
+        });
+      }
+      return r;
+    };
+  }
+
+  function dialog(s) {
+    const box = document.createElement('div'); box.className = 'db-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = '<div class="db-card"><h3>DESK BUDDY</h3><p data-db-msg></p><div class="db-track"><i data-db-bar></i></div><p data-db-sub></p><div class="db-row" data-db-actions></div></div>';
+    (s.el || document.body).append(box);
+    const ui = {
+      msg: t => { box.querySelector('[data-db-msg]').textContent = t; },
+      sub: t => { box.querySelector('[data-db-sub]').textContent = t || ''; },
+      bar: p => { box.querySelector('[data-db-bar]').style.width = Math.round(p * 100) + '%'; },
+      actions: html => { const a = box.querySelector('[data-db-actions]'); a.innerHTML = html; return a; },
+      close: () => box.remove()
+    };
+    return ui;
+  }
+
+  // Render the turn-table frames with the native renderer, then restore everything.
+  async function render(s, w, onProgress) {
+    const a = s.app, P = a.core.planet;
+    const before = { state: s.snapshot(), subject: s.subject, core: { snap: window.CerebraTune?.snapshot(), fx: PLANETS.fx(s) },
+      time: s.timelineTime, preview: s.timelinePreview, playing: s.timelinePlaying, stageStyle: s.stage.getAttribute('style'),
+      x: s.x, y: s.y, vx: s.vx, vy: s.vy, gravity: s.gravity, rotY: P.rotYT, rotYv: P.userRotY, rotX: P.rotXT, rotXv: P.userRotX, zoom: P.zoomT };
+    const frames = [], FRAMES = frameCount();
+    try {
+      s.welcomeViewport = { w: SIZE, h: SIZE }; s.gravity = false;
+      Object.assign(s.stage.style, { width: SIZE + 'px', height: SIZE + 'px', right: 'auto', bottom: 'auto' });
+      a.resize();
+      s.setSubject(w.subject ?? -1); s.restore(w.state); if (w.pl) s.showPlanet(w.pl);
+      s.setSubjectVisible?.(true, true);
+      P.rotXT = P.userRotX = 0;
+      await frame(); await wait(400);
+      const base = P.userRotY, out = document.createElement('canvas'); out.width = out.height = SIZE;
+      const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+      for (let k = 0; k < FRAMES; k++) {
+        P.rotYT = P.userRotY = base + k * 2 * Math.PI / FRAMES;
+        s.x = s.y = s.vx = s.vy = 0;
+        await frame();
+        const cap = await a.capture({ type: 'image/png', scale: 2, transparent: false });
+        if (!cap || !cap.blob) throw Error('Capture failed');
+        const bmp = await createImageBitmap(cap.blob);
+        g.drawImage(bmp, 0, 0, SIZE, SIZE); bmp.close?.();
+        const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', QUALITY));
+        frames.push(await blob.arrayBuffer());
+        onProgress((k + 1) / FRAMES);
+      }
+    } finally {
+      s.welcomeViewport = null;
+      if (before.stageStyle === null) s.stage.removeAttribute('style'); else s.stage.setAttribute('style', before.stageStyle);
+      s.shift = null; a.resize();
+      s.setSubject(before.subject); s.restore(before.state); s.showPlanet(before.core);
+      s.timelineTime = before.time; s.timelinePreview = before.preview; s.timelinePlaying = before.playing;
+      Object.assign(s, { x: before.x, y: before.y, vx: before.vx, vy: before.vy, gravity: before.gravity });
+      P.rotYT = before.rotY; P.userRotY = before.rotYv; P.rotXT = before.rotX; P.userRotX = before.rotXv; P.zoomT = before.zoom;
+    }
+    return frames;
+  }
+
+  // Wait until the device page in the popup says it is ready.
+  function waitReady(win, ms) {
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => { removeEventListener('message', on); rej(Error('not-found')); }, ms);
+      function on(e) { if (e.source === win && e.data?.source === 'deskbuddy' && e.data.type === 'deskbuddy-ready') { clearTimeout(t); removeEventListener('message', on); res(e.data); } }
+      addEventListener('message', on);
+    });
+  }
+
+  function upload(win, payload, transfer, onProgress) {
+    return new Promise((res, rej) => {
+      function on(e) {
+        if (e.source !== win || e.data?.source !== 'deskbuddy') return;
+        const d = e.data;
+        if (d.type === 'deskbuddy-progress') onProgress(d.done / d.total);
+        else if (d.type === 'deskbuddy-done') { removeEventListener('message', on); res(); }
+        else if (d.type === 'deskbuddy-error') { removeEventListener('message', on); rej(Error(d.message || 'Upload failed')); }
+      }
+      addEventListener('message', on);
+      win.postMessage(payload, '*', transfer);
+    });
+  }
+
+  let busy = false;
+  async function send(s, w) {
+    if (busy || s.app.cap) return; busy = true;
+    const ui = dialog(s), h = host();
+    // Open the device page now, inside the tap, so browsers allow the popup.
+    let win = window.open(`http://${h}/receive`, 'deskbuddy');
+    const name = w.name || 'Untitled';
+    try {
+      ui.msg(`Rendering “${name}” for Desk Buddy…`); ui.sub('Keep this tab open. The Cerebra turns once while it is captured.');
+      const frames = await render(s, w, p => ui.bar(p * .6));
+      for (;;) {
+        if (!win || win.closed) {
+          ui.msg('Open the Desk Buddy page to continue.');
+          ui.sub('Your browser blocked the pop-up window.');
+          await new Promise(r => { ui.actions('<button type="button" class="st-btn is-primary">Open Desk Buddy</button>').firstChild.onclick = () => { win = window.open(`http://${host()}/receive`, 'deskbuddy'); r(); }; });
+          ui.actions('');
+        }
+        ui.msg(`Looking for Desk Buddy at ${host()}…`); ui.sub('Desk Buddy and this device must be on the same Wi-Fi.');
+        try { await waitReady(win, 20000); break; }
+        catch (_) {
+          ui.msg('Desk Buddy was not found.');
+          ui.sub('Check it is switched on and on the same Wi-Fi. If deskbuddy.local does not open, type the IP address shown on Desk Buddy.');
+          await new Promise(r => {
+            const a = ui.actions(`<input type="text" value="${esc(host())}" aria-label="Desk Buddy address" inputmode="url"><button type="button" class="st-btn is-primary">Try again</button><button type="button" class="st-btn">Cancel</button>`);
+            a.children[1].onclick = () => { setHost(a.children[0].value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'deskbuddy.local'); try { win?.close(); } catch (_) {} win = window.open(`http://${host()}/receive`, 'deskbuddy'); r(); };
+            a.children[2].onclick = () => { busy = 'cancel'; r(); };
+          });
+          ui.actions('');
+          if (busy === 'cancel') throw Error('cancel');
+        }
+      }
+      ui.msg(`Sending “${name}”…`); ui.sub(`${frames.length} frames · ${(frames.reduce((n, f) => n + f.byteLength, 0) / 1048576).toFixed(1)} MB`);
+      const id = String(w.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) || String(Date.now());
+      await upload(win, { type: 'deskbuddy-cerebra', id, name, frames }, frames, p => ui.bar(.6 + p * .4));
+      ui.bar(1); ui.msg(`“${name}” is on your Desk Buddy ✓`); ui.sub('It opens there with the loader. Hold the side button and swipe to switch between works.');
+      ui.actions('<button type="button" class="st-btn is-primary">Done</button>').firstChild.onclick = ui.close;
+    } catch (e) {
+      if (e.message === 'cancel') { ui.close(); }
+      else {
+        console.error('Desk Buddy send failed', e);
+        ui.msg('Sending failed.'); ui.sub(e.message);
+        ui.actions('<button type="button" class="st-btn">Close</button>').firstChild.onclick = ui.close;
+      }
+      try { win?.close(); } catch (_) {}
+    } finally { busy = false; }
+  }
+
+  setTimeout(boot, 0);
+})();
