@@ -149,21 +149,29 @@
     });
   }
 
+  const openDevice = h => window.open(`http://${h}/receive`, 'deskbuddy',
+    `popup,width=420,height=320,left=${Math.max(0, (screen.availWidth || 1280) - 440)},top=40`);
+
   let busy = false;
   async function send(s, w) {
     if (busy || s.app.cap) return; busy = true;
     const ui = dialog(s), h = host();
     // Open the device page now, inside the tap, so browsers allow the popup.
-    let win = window.open(`http://${h}/receive`, 'deskbuddy');
+    // A small pop-up window, not a tab: Chrome draws a window that is covered (or a tab that is hidden) only about
+    // once a second, which made the 180-angle capture take minutes. The Studio must stay visible while it renders.
+    let win = openDevice(h);
     const name = w.name || 'Untitled';
     try {
+      await wait(250);
+      if (document.hidden) { try { win?.close(); } catch (_) {} win = null; await wait(250); }   // opened as a tab: connect after rendering
+      try { window.focus(); } catch (_) {}
       ui.msg(`Rendering “${name}” for Desk Buddy…`); ui.sub('Keep this tab open. The Cerebra turns once while it is captured.');
       const frames = await render(s, w, p => ui.bar(p * .6));
       for (;;) {
         if (!win || win.closed) {
           ui.msg('Open the Desk Buddy page to continue.');
           ui.sub('Your browser blocked the pop-up window.');
-          await new Promise(r => { ui.actions('<button type="button" class="st-btn is-primary">Open Desk Buddy</button>').firstChild.onclick = () => { win = window.open(`http://${host()}/receive`, 'deskbuddy'); r(); }; });
+          await new Promise(r => { ui.actions('<button type="button" class="st-btn is-primary">Open Desk Buddy</button>').firstChild.onclick = () => { win = openDevice(host()); r(); }; });
           ui.actions('');
         }
         ui.msg(`Looking for Desk Buddy at ${host()}…`); ui.sub('Desk Buddy and this device must be on the same Wi-Fi.');
@@ -178,7 +186,7 @@
           ui.sub('Check it is switched on and on the same Wi-Fi. If deskbuddy.local does not open, type the IP address shown on Desk Buddy.');
           await new Promise(r => {
             const a = ui.actions(`<input type="text" value="${esc(host())}" aria-label="Desk Buddy address" inputmode="url"><button type="button" class="st-btn is-primary">Try again</button><button type="button" class="st-btn">Cancel</button>`);
-            a.children[1].onclick = () => { setHost(a.children[0].value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'deskbuddy.local'); try { win?.close(); } catch (_) {} win = window.open(`http://${host()}/receive`, 'deskbuddy'); r(); };
+            a.children[1].onclick = () => { setHost(a.children[0].value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'deskbuddy.local'); try { win?.close(); } catch (_) {} win = openDevice(host()); r(); };
             a.children[2].onclick = () => { busy = 'cancel'; r(); };
           });
           ui.actions('');
