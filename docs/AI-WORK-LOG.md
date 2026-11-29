@@ -4,7 +4,7 @@ Use with `AGENTS.md` and `AI-HANDOFF.md`. Entries are append-only; correct mista
 
 ## Current work / ownership
 
-- Owner: Claude (Desk Buddy conversation), 2026-11-30 01:30 Bangkok. Library → **Send to Desk Buddy**: new self-contained module `src/effects/deskbuddy-send.js` plus one line in the explicit effect order of `src/build_web.py`. Branch `feat/deskbuddy-send-20261130` from main `87d1aefc77abc1c91a95b737f924d24a2306aaec`. Does not touch `template.html` (owned by open PR #355/#374/#375) or other modules. Released when the live check below is recorded.
+- Owner: none for Library → Send to Desk Buddy: PR #376 merged and released; live check recorded below. (Previously: Claude (Desk Buddy conversation), 2026-11-30 01:30 Bangkok.) Library → **Send to Desk Buddy**: new self-contained module `src/effects/deskbuddy-send.js` plus one line in the explicit effect order of `src/build_web.py`. Branch `feat/deskbuddy-send-20261130` from main `87d1aefc77abc1c91a95b737f924d24a2306aaec`. Does not touch `template.html` (owned by open PR #355/#374/#375) or other modules. Released when the live check below is recorded.
 
 - Owner: GPT-6 (THIS chat), 2026-10-12 Bangkok. Forward-port **tested** native Animated Background menu nesting from PR371 onto up-to-date main `545d46a26b56ff4abb3434ad85a2ae295f3077e7` because original PR371 branch conflicts with newly merged Rocket/Gizmo release logs. New branch `feat/background-menu-mainline-20261012`. Scope `src/effects/studio-background-nav.js`, Aero background QA fixture + workflow, docs log/handoff. Source QA original run38195430373 PASSED phone390 DPR3/tablet820 DPR2/desktop1440 DPR1. Need re-run on new main, merge/Pages/live QA. No template/build/PR355 edits and no duplicate native background buttons/state. Original PR371 will be closed as superseded only after new PR released.
 
@@ -454,3 +454,10 @@ PR356 source2f4136d Build38128063545 and full five-view UI38128048846 allPASS/er
 - `window.__deskBuddyFrames` (8–180) exists only so software-rendered QA can use fewer frames; default 72.
 - Validation (local build, not deployed at this entry): `node --check`; `python3 src/build_web.py`; headless Chromium (SwiftShader) desktop 1280×800 and phone 390×844 with touch: buttons present on all 3 starter cards, pop-up opened, frames rendered, received by a stand-in device server implementing the same routes as the firmware (8 frames, correct 480×480 JPEGs of the centred core), success dialog shown, Studio stage style/viewport restored, no page errors.
 - Limits: real-device test depends on the user's Wi-Fi/mDNS; Safari on iPad must allow the pop-up (fallback button provided). Firmware lives outside this repo (user's PC).
+
+## 2026-11-30 02:45 Bangkok — Claude — Send to Desk Buddy RELEASED and verified live
+
+- PR https://github.com/icelolan-ai/planet2/pull/376 merged as `c90750df312d9c976edc89d9924b8025ae599149`; generated build `5748598` deployed by Pages; the four main QA workflows on that commit passed (Aero background, Cosmic launch UI, Fullscreen/minimal UI, Rocket UI).
+- Live check on the user's Windows PC (RTX 3060): Google Chrome (visible window, driven by Playwright) opened https://icelolan-ai.github.io/planet2/ → Studio → Library → **Send to Desk Buddy** on the first starter. 72 frames rendered in about 20 s, pop-up `http://deskbuddy.local/receive` opened, frames delivered; the device's `/api/info` then listed `builtin-library-1 "Cerebra" 72 frames` and the device switched to its Cerebra view.
+- Finding: the Claude desktop app's built-in browser pane does not support `window.open` pop-ups, so the hand-off cannot complete there (the dialog falls back to "Open Desk Buddy", then "not found"). Normal Chrome/Edge/Safari are unaffected. Rendering is slow when another heavy WebGL page shares the GPU.
+- No product change in this entry (documentation only).
