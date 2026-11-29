@@ -461,3 +461,9 @@ PR356 source2f4136d Build38128063545 and full five-view UI38128048846 allPASS/er
 - Live check on the user's Windows PC (RTX 3060): Google Chrome (visible window, driven by Playwright) opened https://icelolan-ai.github.io/planet2/ → Studio → Library → **Send to Desk Buddy** on the first starter. 72 frames rendered in about 20 s, pop-up `http://deskbuddy.local/receive` opened, frames delivered; the device's `/api/info` then listed `builtin-library-1 "Cerebra" 72 frames` and the device switched to its Cerebra view.
 - Finding: the Claude desktop app's built-in browser pane does not support `window.open` pop-ups, so the hand-off cannot complete there (the dialog falls back to "Open Desk Buddy", then "not found"). Normal Chrome/Edge/Safari are unaffected. Rendering is slow when another heavy WebGL page shares the GPU.
 - No product change in this entry (documentation only).
+
+## 2026-11-30 03:10 Bangkok — Claude — Send to Desk Buddy: freeze the core while capturing
+
+- Bug from the user's device: the turn-table on Desk Buddy stuttered. Cause: the core kept its own spin/animation clock running during capture and capture times varied (slow first frames while another WebGL page shared the GPU), so frames were not evenly spaced.
+- `src/effects/deskbuddy-send.js` now sets the native Studio `frozen` flag (dt = 0 in `studio.update`) and pins `core.spin.rotation.y` for every frame; both are restored in `finally` with the rest of the state.
+- Validation: `node --check`; local build; headless Chromium 1280×800 end-to-end to a stand-in device (12 frames): success dialog, Studio state restored, no page errors; consecutive-frame difference over the core is even (17.0–18.1 mean abs per pair).
