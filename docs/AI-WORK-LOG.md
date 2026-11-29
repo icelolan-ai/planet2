@@ -474,3 +474,9 @@ PR356 source2f4136d Build38128063545 and full five-view UI38128048846 allPASS/er
 - `src/effects/deskbuddy-send.js`: during capture `performance.now` is pinned to one value (own property, removed with `delete` in `finally` so the native method returns), core `hover/selected/ptrMode` cleared, pointer/pulse uniforms and shell/band/runner highlight values set to 0; all restored in `finally`.
 - Validation: `node --check`; local build; headless Chromium end-to-end to a stand-in device (24 frames): success, `performance.now` restored (no own property), Studio `frozen` restored, no page errors; frame luminance steady (73–76).
 - Known limit found while measuring: at 5° per frame the core's fine fur moves ~8 px between neighbours, so even perfectly steady frames crossfade as shimmer on the device. Next step (pending user decision): more frames (2°) with a centre crop.
+
+## 2026-11-30 04:00 Bangkok — Claude — Send to Desk Buddy: 2° turn-table (180 crops + background)
+
+- User chose finer steps after the device still shimmered at 5° (the core's fur moves ~8 px between 5° frames, so neighbouring frames do not crossfade cleanly).
+- `src/effects/deskbuddy-send.js`: default 180 angles (2°); frame 0 also yields one full 480×480 background JPEG; every angle is sent as a 400×400 crop at (40,40) (JPEG q .8). Payload adds `bg` and `crop`; the device must report version ≥ 0.4 (Desk Buddy firmware 0.4 stores 2 works of ~5 MB and composites crop over background), otherwise the dialog asks for a firmware update.
+- Validation: `node --check`; local build; headless Chromium end-to-end (24 angles) to a stand-in device implementing the 0.4 routes: success; 24 × 400×400 crops + 1 × 480×480 background received; Studio state, `performance.now` and `frozen` restored; no page errors.
