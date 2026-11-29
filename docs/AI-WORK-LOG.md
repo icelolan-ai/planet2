@@ -467,3 +467,10 @@ PR356 source2f4136d Build38128063545 and full five-view UI38128048846 allPASS/er
 - Bug from the user's device: the turn-table on Desk Buddy stuttered. Cause: the core kept its own spin/animation clock running during capture and capture times varied (slow first frames while another WebGL page shared the GPU), so frames were not evenly spaced.
 - `src/effects/deskbuddy-send.js` now sets the native Studio `frozen` flag (dt = 0 in `studio.update`) and pins `core.spin.rotation.y` for every frame; both are restored in `finally` with the rest of the state.
 - Validation: `node --check`; local build; headless Chromium 1280×800 end-to-end to a stand-in device (12 frames): success dialog, Studio state restored, no page errors; consecutive-frame difference over the core is even (17.0–18.1 mean abs per pair).
+
+## 2026-11-30 03:35 Bangkok — Claude — Send to Desk Buddy: hold every clock and highlight still during capture
+
+- User video from the device showed jumping shells and white flashes. Shell meshes turn by `performance.now()` (not affected by Studio `frozen`), and hover/selection glow or the pointer field could light the core in some frames.
+- `src/effects/deskbuddy-send.js`: during capture `performance.now` is pinned to one value (own property, removed with `delete` in `finally` so the native method returns), core `hover/selected/ptrMode` cleared, pointer/pulse uniforms and shell/band/runner highlight values set to 0; all restored in `finally`.
+- Validation: `node --check`; local build; headless Chromium end-to-end to a stand-in device (24 frames): success, `performance.now` restored (no own property), Studio `frozen` restored, no page errors; frame luminance steady (73–76).
+- Known limit found while measuring: at 5° per frame the core's fine fur moves ~8 px between neighbours, so even perfectly steady frames crossfade as shimmer on the device. Next step (pending user decision): more frames (2°) with a centre crop.
