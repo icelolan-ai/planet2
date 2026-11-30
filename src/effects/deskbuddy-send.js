@@ -77,6 +77,8 @@
       // Stop the core's own spin and animation clock while capturing, so the only change between frames is
       // the exact 360/N turn below (otherwise uneven capture times make the turn-table jump on the device).
       s.frozen = true;
+      // Slow capture frames would otherwise make the post stack drop bloom (or all post) halfway through the turn.
+      const post = a.stage.post; calm.grace = post ? post.grace : undefined; if (post) post.grace = 1e9;
       // Shell meshes turn by performance.now(), and hover/selection glow or the pointer field can light the
       // core up: hold all of it still so consecutive frames differ only by the turn.
       const tFix = performance.now();
@@ -102,9 +104,16 @@
         P.rotYT = P.userRotY = base + k * 2 * Math.PI / FRAMES;
         s.x = s.y = s.vx = s.vy = 0;
         a.core.spin.rotation.y = spin0;        // belt and braces: same spin for every frame
-        await frame();
-        const cap = await a.capture({ type: 'image/png', scale: 2, transparent: false });
-        if (!cap || !cap.blob) throw Error('Capture failed');
+        // A capture now and then comes back at the stage's own pixel ratio (480 px instead of 960). Its hair-thin
+        // lines are then twice as thick and much brighter, which flashed on the device, so take it again.
+        let cap = null;
+        for (let tries = 0; tries < 6; tries++) {
+          await frame();
+          cap = await a.capture({ type: 'image/png', scale: 2, transparent: false });
+          if (!cap || !cap.blob) throw Error('Capture failed');
+          if (cap.width >= SIZE * 2) break;
+        }
+        if (cap.width < SIZE * 2) throw Error('Capture kept coming back at low resolution');
         const bmp = await createImageBitmap(cap.blob);
         g.drawImage(bmp, 0, 0, SIZE, SIZE); bmp.close?.();
         if (k === 0) frames.bg = await jpeg(out);            // full background, sent once
@@ -114,6 +123,7 @@
       }
     } finally {
       delete performance.now;            // back to the native Performance.prototype.now
+      if (a.stage.post && 'grace' in calm) a.stage.post.grace = calm.grace;
       if ('ptrMode' in calm) { P.hover = calm.hover; P.selected = calm.selected; P.ptrMode = calm.ptrMode; }
       s.welcomeViewport = null;
       if (before.stageStyle === null) s.stage.removeAttribute('style'); else s.stage.setAttribute('style', before.stageStyle);
