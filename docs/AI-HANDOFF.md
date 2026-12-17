@@ -1,6 +1,6 @@
 # Animated Background navigation source QA PASS — 2026-10-12 Bangkok
 
-- 2026-12-18 Claude (PR pending, branch `fix/remove-discovery-hud-20261218`): at the user's request the Discovery HUD/particle layer is removed again; the default canvas is plain **Crimson void** (`discovery`), old `discoveryHud` saves restore as Crimson void. The cancelled "Discovery objects" work was never pushed.
+- 2026-12-18 Claude (RELEASED, PR #385, live `app.ae997dbccc.js`): at the user's request the Discovery HUD/particle layer is removed again; the default canvas is plain **Crimson void** (`discovery`), old `discoveryHud` saves restore as Crimson void. The cancelled "Discovery objects" work was never pushed.
 - 2026-12-17 Claude: Studio default canvas is now the **Discovery** background (`discoveryHud`, crimson particle mass + HUD details; plain Crimson void still selectable) and the default Studio UI theme is **Crimson** (PR #383, live `app.2c2dfe2acc.js`). Pinterest references could not be read; the attached image was the reference.
 
 
