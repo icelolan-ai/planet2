@@ -2126,6 +2126,13 @@ body.ob-picked .ob-hintrow .tune-hint{color:#ff8f98}
 #studio .st-menu-list{display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}#studio .st-menu-list::-webkit-scrollbar{display:none}#studio .st-menu-list button{flex:0 0 auto}#studio .st-menu-exit{flex:0 0 36px}
 @media(max-width:1100px){#studio .st-menu-info,#studio .st-menu-brand span{display:none}#studio .st-menu-brand{margin-right:6px!important}#studio .st-menu-list{flex:1 1 auto}}
 
+/* Crimson HUD UI theme (default): hairline crimson-tinted chrome after the "Discovery" web-design reference. Presentation only. */
+:root[data-st-theme=crimson] #studio .st-glass{border-color:rgba(255,91,120,.2)!important}
+:root[data-st-theme=crimson] #studio .st-menubar{box-shadow:inset 0 -1px 0 rgba(212,38,74,.38)}
+:root[data-st-theme=crimson] #studio .st-menu-brand::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:-1px;border:1.5px solid #ff5b78;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+:root[data-st-theme=crimson] #studio .studio-section[open]>summary{color:#ff6b84;box-shadow:inset 3px 0 0 #d4264a}
+:root[data-st-theme=crimson] #studio .studio-section[open]{background:linear-gradient(90deg,rgba(212,38,74,.07),transparent 70%)}
+:root[data-st-theme=crimson] #studio .st-empty{border-color:rgba(255,91,120,.24)}
 #studio .st-menubar{position:fixed;inset:0 0 auto;z-index:150;display:flex;align-items:center;gap:3px;padding:env(safe-area-inset-top,0px) 14px 0;min-height:44px;box-sizing:content-box;background:rgba(12,15,22,.97);border-bottom:1px solid rgba(255,255,255,.12);color:#e6eaf2;pointer-events:auto;backdrop-filter:blur(18px);font:500 13px var(--f-sans)}
 #studio .st-menubar button{min-height:44px;padding:0 13px;border-radius:5px;white-space:nowrap}
 #studio .st-menubar button:hover,#studio .st-menubar button[aria-expanded=true]{background:rgba(255,255,255,.1);color:var(--val)}
@@ -9462,7 +9469,7 @@ class CoreStudio {
             <label class="st-fxamt"><span>Transparency</span><b data-ui-o="glk"></b><input type="range" min="0.2" max="1.8" step="0.05" data-ui="glk"></label>
             <label class="st-fxamt"><span>Blur</span><b data-ui-o="glb"></b><input type="range" min="0" max="48" step="1" data-ui="glb"></label>
             <div class="st-setrow"><span>Light graphics (smoother on tablets)</span><input type="checkbox" data-lite aria-label="Light graphics"></div></div>
-          <div class="st-setbox"><p class="st-sub-t">UI theme</p><div class="st-chips"><button type="button" class="st-chip" data-uitheme="violet">Violet</button><button type="button" class="st-chip" data-uitheme="ocean">Ocean</button><button type="button" class="st-chip" data-uitheme="sunset">Sunset</button><button type="button" class="st-chip" data-uitheme="mint">Mint</button><button type="button" class="st-chip" data-uitheme="mono">Mono</button></div></div>
+          <div class="st-setbox"><p class="st-sub-t">UI theme</p><div class="st-chips"><button type="button" class="st-chip" data-uitheme="crimson">Crimson</button><button type="button" class="st-chip" data-uitheme="violet">Violet</button><button type="button" class="st-chip" data-uitheme="ocean">Ocean</button><button type="button" class="st-chip" data-uitheme="sunset">Sunset</button><button type="button" class="st-chip" data-uitheme="mint">Mint</button><button type="button" class="st-chip" data-uitheme="mono">Mono</button></div></div>
         </div></div>
         <div class="st-group st-more" data-grp="more"><button type="button" class="st-btn" data-grp-btn aria-expanded="false" aria-label="More menu"><svg class="st-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="st-label">More</span><i class="st-caret" aria-hidden="true"></i></button><div class="st-sub st-sub-wide" hidden></div></div></div>
       <aside id="studio-tools" class="studio-panel st-glass" data-tray="panel" aria-label="Studio settings" hidden><button type="button" class="st-tray-grip" data-tray-grip aria-label="Drag to move this menu"></button><button type="button" class="st-panel-head" data-panel-fold aria-expanded="true"><h2>Cerebra, in focus.</h2><span class="st-chev" aria-hidden="true"></span></button>
@@ -9470,7 +9477,7 @@ class CoreStudio {
       <h3>Mood &amp; poster presets</h3><div class="st-mood-block"><p class="st-sub-t">Mood</p><div class="studio-preset-grid st-moods" data-studio-moods></div><button type="button" class="st-btn st-random" data-studio-random aria-label="Random look">${I('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>')}<span>Random look (G)</span></button></div>
       <div class="st-poster-block"><p class="st-sub-t">Poster presets</p><div class="studio-preset-grid"><button type="button" class="studio-preset" data-studio-preset="ember" style="--p1:#0c1625;--p2:#d26448">Ember dossier</button><button type="button" class="studio-preset" data-studio-preset="monolith" style="--p1:#e0e4e3;--p2:#666e72">Monolith</button><button type="button" class="studio-preset" data-studio-preset="blueprint" style="--p1:#f4f5f3;--p2:#becbd2">Orbital grid</button><button type="button" class="studio-preset" data-studio-preset="bio" style="--p1:#1a0b3a;--p2:#7b2fa8">Biocomputer</button><button type="button" class="studio-preset" data-studio-preset="mineral" style="--p1:#0b0c0e;--p2:#a4aab0">Mineral</button><button type="button" class="studio-preset" data-studio-preset="infinity" style="--p1:#05090b;--p2:#72b4b4">Infinity noir</button><button type="button" class="studio-preset" data-studio-preset="monoPoster" style="--p1:#f3f3f0;--p2:#8c8c86">Mono poster</button><button type="button" class="studio-preset" data-studio-preset="goldHud" style="--p1:#06070a;--p2:#c9a24a">Gold HUD</button><button type="button" class="studio-preset" data-studio-preset="glowOrbit" style="--p1:#02030a;--p2:#3558d8">Glow orbit</button><button type="button" class="studio-preset" data-studio-preset="neonCell" style="--p1:#040907;--p2:#22c58a">Neon cell</button><button type="button" class="studio-preset" data-studio-preset="astrolabe" style="--p1:#1a140e;--p2:#b89560">Astrolabe</button><button type="button" class="studio-preset" data-studio-preset="dataFlow" style="--p1:#090b13;--p2:#4a5ad8">Data flow</button></div></div><h3>Animated background presets</h3><p class="studio-note">Full-frame animated background behind your work. Pick one; Customize opens straight away.</p><div class="studio-preset-grid"><button type="button" class="studio-preset" data-studio-template="liquidEther" style="--p1:#5227ff;--p2:#ff9ffc">Liquid Ether</button><button type="button" class="studio-preset" data-studio-template="lightPillar" style="--p1:#5227ff;--p2:#ff9ffc">Light Pillar</button><button type="button" class="studio-preset" data-studio-template="aeroShards" style="--p1:#120f17;--p2:#a855f7">Aero Shards</button></div><div class="st-bgm" data-bg-manager></div><details class="studio-sub" data-tpl-sub><summary>Layout templates</summary><p class="studio-note">A scene look plus ready-made Kit items. Pick another preset or template to swap them.</p><div class="studio-preset-grid" data-tpl-grid><button type="button" class="studio-preset" data-studio-template="editorial" style="--p1:#f3f3f0;--p2:#9a9a94">Editorial calendar</button><button type="button" class="studio-preset" data-studio-template="cyclical" style="--p1:#02030a;--p2:#4a6ae8">Cyclical</button><button type="button" class="studio-preset" data-studio-template="physics" style="--p1:#090b13;--p2:#7a86e8">Physics series</button><button type="button" class="studio-preset" data-studio-template="dashboard" style="--p1:#06070a;--p2:#e8c872">Dashboard</button><button type="button" class="studio-preset" data-studio-template="radial" style="--p1:#1a140e;--p2:#d8a868">Cropped radial</button></div></details><p class="studio-note">Tap any poster text to edit it, drag to move it. Add shapes from the left to keep an area sharp and blur the rest.</p>
       <h3>Grid</h3><label class="studio-control"><span>Grid</span><select data-studio-gridmode aria-label="Grid"><option value="always">Always</option><option value="focus">Only with a focus shape</option><option value="off">Off</option></select></label><input type="checkbox" data-studio-grid hidden checked><label class="studio-control"><span>Grid colour</span><input type="color" data-grid-c value="#ffffff" aria-label="Grid colour"><button type="button" class="st-chip" data-grid-auto>Auto</button></label><label class="studio-control"><span>Grid strength</span><input type="range" min="0.05" max="1" step="0.05" value="0.25" data-grid-a><output>25%</output></label><label class="studio-control"><span>Grid thickness</span><input type="range" min="0.5" max="6" step="0.5" value="1" data-grid-t><output>1px</output></label><label class="studio-control"><span>Grid size</span><input type="range" min="8" max="64" step="1" value="24" data-grid-n><output>24</output></label>
-      <h3>Background</h3><select data-studio-background aria-label="Studio background"><option value="discovery">Crimson void</option><option value="space">Space</option><option value="white">White</option><option value="studio">Studio light</option><option value="model">Model workspace</option><option value="solid">Solid colour</option><option value="gradient">Gradient</option><option value="points">Colour points</option></select>
+      <h3>Background</h3><select data-studio-background aria-label="Studio background"><option value="discoveryHud">Discovery</option><option value="discovery">Crimson void</option><option value="space">Space</option><option value="white">White</option><option value="studio">Studio light</option><option value="model">Model workspace</option><option value="solid">Solid colour</option><option value="gradient">Gradient</option><option value="points">Colour points</option></select>
       <div class="st-cpts-ed" data-cpts-ed hidden><p class="studio-note">Colour A is the base. Drag the dots on the canvas to place each colour.</p><div data-cpts-list></div><button type="button" class="st-btn" data-cpts-add>+ Add colour</button></div>
       <div class="studio-two"><label>Colour A<input type="color" data-studio-bg-a value="#111727"></label><label>Colour B<input type="color" data-studio-bg-b value="#274052"></label></div>
       <label class="studio-control"><span>Gradient angle</span><input type="range" min="0" max="360" value="115" data-studio-angle><output>115°</output></label>
@@ -9520,12 +9527,12 @@ class CoreStudio {
     }
     // UI settings: glass transparency/blur, colour theme, menu locking and snapping (persisted).
     {
-      const UIT = { violet: ['linear-gradient(135deg,#3b82f6,#8b5cf6 52%,#ef3b6f)', '70,56,110', '24,20,44'], ocean: ['linear-gradient(135deg,#06b6d4,#3b82f6 52%,#6366f1)', '30,64,110', '12,24,44'], sunset: ['linear-gradient(135deg,#f59e0b,#ef4444 52%,#a855f7)', '110,56,40', '44,20,24'], mint: ['linear-gradient(135deg,#34d399,#06b6d4 52%,#3b82f6)', '30,90,80', '10,36,36'], mono: ['linear-gradient(135deg,#e5e7eb,#9ca3af 52%,#6b7280)', '90,90,100', '28,28,34'] };
-      const root = document.documentElement, set = this.uiSet = { glk: 1, glb: 26, theme: 'violet' };
+      const UIT = { crimson: ['linear-gradient(135deg,#ff5b78,#d4264a 52%,#7a1a35)', '96,30,46', '10,13,26'], violet: ['linear-gradient(135deg,#3b82f6,#8b5cf6 52%,#ef3b6f)', '70,56,110', '24,20,44'], ocean: ['linear-gradient(135deg,#06b6d4,#3b82f6 52%,#6366f1)', '30,64,110', '12,24,44'], sunset: ['linear-gradient(135deg,#f59e0b,#ef4444 52%,#a855f7)', '110,56,40', '44,20,24'], mint: ['linear-gradient(135deg,#34d399,#06b6d4 52%,#3b82f6)', '30,90,80', '10,36,36'], mono: ['linear-gradient(135deg,#e5e7eb,#9ca3af 52%,#6b7280)', '90,90,100', '28,28,34'] };
+      const root = document.documentElement, set = this.uiSet = { glk: 1, glb: 26, theme: 'crimson' };
       try { Object.assign(set, JSON.parse(localStorage.getItem('cerebra-ui-prefs') || '{}')); } catch (e) {}
       const box = this.el.querySelector('[data-grp=settings]'), fmtU = { glk: v => Math.round(v * 100) + '%', glb: v => v + 'px' };
       const applyUI = () => {
-        const t = UIT[set.theme] || UIT.violet; root.style.setProperty('--cyg', t[0]); root.style.setProperty('--glrgb1', t[1]); root.style.setProperty('--glrgb2', t[2]); root.style.setProperty('--glk', set.glk); root.style.setProperty('--glb', set.glb + 'px');
+        const t = UIT[set.theme] || UIT.crimson; root.dataset.stTheme = UIT[set.theme] ? set.theme : 'crimson'; root.style.setProperty('--cyg', t[0]); root.style.setProperty('--glrgb1', t[1]); root.style.setProperty('--glrgb2', t[2]); root.style.setProperty('--glk', set.glk); root.style.setProperty('--glb', set.glb + 'px');
         box.querySelectorAll('[data-ui]').forEach(el => { el.value = set[el.dataset.ui]; el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); box.querySelector(`[data-ui-o="${el.dataset.ui}"]`).textContent = fmtU[el.dataset.ui](set[el.dataset.ui]); });
         box.querySelectorAll('[data-uitheme]').forEach(c => c.classList.toggle('is-on', c.dataset.uitheme === set.theme));
       };
@@ -9800,7 +9807,7 @@ class CoreStudio {
       resetCanvas(); window.CerebraTune.reset(); this.resetTrays(); this.resetFx('all');
       try { ['cerebra-ui-prefs', 'cerebra-layers-size', 'cerebra-studio-pencil', 'cerebra-rot-snap'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
       this.laySize = null; this.rotSnap = 0; this.gridStyle = { auto: true, c: '#ffffff', a: .25, t: 1, n: 24 }; if (this.syncGridUI) this.syncGridUI(); this.setGridMode('always');
-      const root = document.documentElement; ['--cyg', '--glrgb1', '--glrgb2', '--glk', '--glb'].forEach(v => root.style.removeProperty(v)); this.uiSet && Object.assign(this.uiSet, { glk: 1, glb: 26, theme: 'violet' });
+      const root = document.documentElement; ['--cyg', '--glrgb1', '--glrgb2', '--glk', '--glb'].forEach(v => root.style.removeProperty(v)); this.uiSet && Object.assign(this.uiSet, { glk: 1, glb: 26, theme: 'crimson' });
       this.layoutTrays(); this.hist = null; this.hi = 0; this.hist = [this.snapshot()]; this.syncHist();
       if (this.resetDrawingDefaults) this.resetDrawingDefaults();
       this.radLink = true; this.decorFill = '#ff3d8a'; this.decorOpacity = .85;
@@ -10197,7 +10204,7 @@ class CoreStudio {
   }
   applyPreset(name, texts = true, custom = null) {
     const presets = {
-      discovery:{background:'discovery',a:'#05070d',b:'#d4264a',angle:0,grid:false,light:1.15,lightX:3,shadow:.7,soft:.7,effect:'off',amount:0,ink:'#f3f6ff'},
+      discovery:{background:'discoveryHud',a:'#05070d',b:'#d4264a',angle:0,grid:false,light:1.15,lightX:3,shadow:.7,soft:.7,effect:'off',amount:0,ink:'#f3f6ff'},
       ember:{background:'gradient',a:'#111726',b:'#7b3c33',angle:120,grid:true,light:1,lightX:4,shadow:.8,soft:.55,effect:'off',amount:4,ink:'#e9ecf2'},
       monolith:{background:'gradient',a:'#d9dddc',b:'#879096',angle:150,grid:false,light:1.35,lightX:-2,shadow:.72,soft:.45,effect:'off',amount:0,ink:'#0b0e12'},
       blueprint:{background:'gradient',a:'#f7f8f6',b:'#dae1e6',angle:75,grid:true,light:1.15,lightX:3,shadow:.5,soft:.7,effect:'off',amount:0,ink:'#0d111c'},
@@ -13058,14 +13065,14 @@ class CoreStudio {
   }
   // "Crimson void": near-black navy, a cold corner glow, a crimson haze, bokeh and dust, and a dotted floor receding to a thin horizon line.
   // Seeded, so the preview, export and thumbnails always match. bgA is the base colour and bgB the accent (crimson by default).
-  paintDiscovery(g, w, h) {
+  paintDiscovery(g, w, h, hud) {
     const rgb = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim()), n = m ? parseInt(m[1], 16) : 0x7a1a35; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
     const base = rgb(this.bgA || '#05070d'), acc = rgb(this.bgB || '#d4264a'), A = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, M = Math.max(w, h), u = w / 1440, hz = h * .56, rnd = mulberry32(20261009);
     g.save();
     const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, A(base, 1)); sky.addColorStop(.56, `rgb(${Math.min(255, base[0] + 5)},${Math.min(255, base[1] + 6)},${Math.min(255, base[2] + 14)})`); sky.addColorStop(1, A(base, 1)); g.fillStyle = sky; g.fillRect(0, 0, w, h);
     let gr = g.createRadialGradient(w, 0, 0, w, 0, M * .78); gr.addColorStop(0, 'rgba(46,118,158,.62)'); gr.addColorStop(.45, 'rgba(26,70,110,.22)'); gr.addColorStop(1, 'rgba(26,70,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    gr = g.createRadialGradient(w * .48, h * .5, 0, w * .48, h * .5, M * .52); gr.addColorStop(0, A(acc, .26)); gr.addColorStop(.55, A(acc, .09)); gr.addColorStop(1, A(acc, 0)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    gr = g.createRadialGradient(w * .52, h * .47, 0, w * .52, h * .47, M * .2); gr.addColorStop(0, A(acc, .3)); gr.addColorStop(1, A(acc, 0)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    gr = g.createRadialGradient(w * .48, h * .5, 0, w * .48, h * .5, M * .52); gr.addColorStop(0, A(acc, hud ? .15 : .26)); gr.addColorStop(.55, A(acc, hud ? .05 : .09)); gr.addColorStop(1, A(acc, 0)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    gr = g.createRadialGradient(w * .52, h * .47, 0, w * .52, h * .47, M * .2); gr.addColorStop(0, A(acc, hud ? .18 : .3)); gr.addColorStop(1, A(acc, 0)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 16; i++) { const x = rnd() * w, y = rnd() * hz * 1.05, r = (.018 + rnd() * .05) * Math.min(w, h), a = .035 + rnd() * .075, c = rnd() < .75 ? acc : [255, 150, 170];
       gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, A(c, a)); gr.addColorStop(.7, A(c, a * .5)); gr.addColorStop(1, A(c, 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
     // Dotted floor in perspective.
@@ -13079,8 +13086,39 @@ class CoreStudio {
     // Drifting dust, denser around the haze.
     for (let i = 0; i < 360; i++) { const gx = (rnd() + rnd() + rnd() - 1.5) / 1.5, gy = (rnd() + rnd() + rnd() - 1.5) / 1.5, x = w * (.48 + gx * .42), y = h * (.46 + gy * .36), r = (.35 + rnd() * rnd() * 1.6) * Math.max(.6, u), hot = rnd() < .55;
       g.fillStyle = hot ? A([255, Math.min(255, acc[1] + 60), Math.min(255, acc[2] + 70)], .18 + rnd() * .5) : `rgba(255,255,255,${.12 + rnd() * .4})`; g.fillRect(x, y, r, r); }
+    if (hud) this.paintDiscoveryHud(g, w, h, acc, A, u, hz);
     gr = g.createRadialGradient(w / 2, h * .5, Math.min(w, h) * .3, w / 2, h * .5, M * .78); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.restore();
+  }
+  // "Discovery" layer on top of Crimson void (after the user's web-design reference): a crimson particle mass with a rising plume on the horizon,
+  // hexagon markers along it, a HUD connector (rail, node, elbow) on the left and three page dots on the right. Seeded like the base layer.
+  paintDiscoveryHud(g, w, h, acc, A, u, hz) {
+    const rnd = mulberry32(20261217), M = Math.max(w, h), s = Math.max(.7, u), hot = [255, Math.min(255, acc[1] + 32), Math.min(255, acc[2] + 38)];
+    const band = t => [w * (.24 + .52 * t), hz - h * (.035 + .05 * Math.sin(t * Math.PI * 1.7 + .4)) - h * .018 * Math.sin(t * 9)];
+    let gr = g.createRadialGradient(w * .5, hz - h * .07, 0, w * .5, hz - h * .07, M * .26); gr.addColorStop(0, A(acc, .26)); gr.addColorStop(1, A(acc, 0)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const n = Math.round(15000 * Math.min(1.6, Math.max(.45, w * h / 1.3e6)));
+    for (let i = 0; i < n; i++) {
+      let cx, cy, sp;
+      if (rnd() < .72) { const t = rnd(); [cx, cy] = band(t); sp = h * (.022 + .036 * Math.sin(t * Math.PI)); }
+      else { const k = rnd(); cx = w * (.47 + .05 * Math.sin(k * 5.5)); cy = hz - h * (.07 + .3 * k); sp = h * (.012 + .022 * (1 - k)); }
+      const gx = (rnd() + rnd() + rnd() - 1.5) * .9, gy = (rnd() + rnd() + rnd() - 1.5) * .9, x = cx + gx * sp * 1.7, y = cy + gy * sp, r = (.7 + rnd() * rnd() * 1.6) * s, c = rnd();
+      g.fillStyle = c < .1 ? `rgba(255,255,255,${.45 + rnd() * .5})` : c < .7 ? A(hot, .45 + rnd() * .5) : A(acc, .4 + rnd() * .5); g.fillRect(x, y, r, r);
+    }
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    [.36, .43, .52, .6, .67, .75].forEach((t, i) => {
+      const [x0, y0] = band(t), x = x0 + (i % 2 ? 1 : -1) * 18 * s, y = y0 + (i % 3 - 1) * 26 * s, r = 13 * s;
+      g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath();
+      g.fillStyle = 'rgba(6,8,16,.35)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = 1.2 * s; g.stroke();
+      g.beginPath(); g.moveTo(x - 4 * s, y - 3 * s); g.lineTo(x + 3 * s, y); g.lineTo(x - 4 * s, y + 3 * s); g.strokeStyle = A(hot, .95); g.lineWidth = 1.4 * s; g.stroke();
+    });
+    const x0 = Math.max(90 * s, w * .1);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s;
+    g.beginPath(); g.moveTo(x0, hz - 150 * s); g.lineTo(x0, hz - 7 * s); g.stroke();
+    g.beginPath(); g.arc(x0, hz - 160 * s, 2.6 * s, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+    g.lineWidth = 2 * s; g.beginPath(); g.arc(x0, hz, 6 * s, 0, Math.PI * 2); g.fillStyle = 'rgba(6,8,16,.9)'; g.fill(); g.stroke();
+    g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x0 + 4.5 * s, hz + 4.5 * s); g.lineTo(x0 + 52 * s, hz + 50 * s); g.lineTo(x0 + 52 * s, hz + 98 * s); g.stroke();
+    const dx = w * .8, dy = h * .34;
+    for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(dx, dy + k * 15 * s, 3 * s, 0, Math.PI * 2); if (!k) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fill(); } else { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2 * s; g.stroke(); } }
   }
   paint(g, w, h) {
     const mode = this.background;
@@ -13090,7 +13128,7 @@ class CoreStudio {
       gr.addColorStop(0,this.bgA);gr.addColorStop(1,this.bgB);g.fillStyle=gr;
     }else g.fillStyle=mode==='solid'||mode==='points'?this.bgA:mode==='white'?'#ffffff':mode==='model'?'#333945':'#05070a';
     g.fillRect(0,0,w,h);
-    if (mode === 'discovery') this.paintDiscovery(g, w, h);
+    if (mode === 'discovery' || mode === 'discoveryHud') this.paintDiscovery(g, w, h, mode === 'discoveryHud');
     if (mode === 'points') (this.cpts || []).forEach(p => { const R = Math.max(w, h) * .55, gr = g.createRadialGradient(p.x * w, p.y * h, 0, p.x * w, p.y * h, R); gr.addColorStop(0, p.c); gr.addColorStop(1, p.c + '00'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     if (mode === 'studio' || mode === 'model') {
       const grd = g.createRadialGradient(w * .45, h * .32, 0, w * .5, h * .5, Math.max(w, h) * .7);
