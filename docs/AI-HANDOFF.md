@@ -1,5 +1,8 @@
 # Animated Background navigation source QA PASS — 2026-10-12 Bangkok
 
+- 2026-12-17 Claude: Studio default canvas is now the **Discovery** background (`discoveryHud`, crimson particle mass + HUD details; plain Crimson void still selectable) and the default Studio UI theme is **Crimson** (PR #383, live `app.2c2dfe2acc.js`). Pinterest references could not be read; the attached image was the reference.
+
+
 PR373 https://github.com/icelolan-ai/planet2/pull/373, fresh main-based branch `feat/background-menu-mainline-20261012`, moves original Liquid Ether/Light Pillar/Aero Shards controls under Background accordion without template changes or clone controls. Source QA38195652688 PASS 3/3, Build38195667945 PASS. **Not deployed yet** until merge/Pages/live tests. Old PR371 must be closed only after release. Preset-title PR374 independently in QA; mission PR355 still draft and template owner. Preserve all user edits and native state.
 
 # RELEASED — Rocket renderer cache / Blender-inspired Hand Gizmo — 2026-10-12 Bangkok
