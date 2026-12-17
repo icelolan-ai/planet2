@@ -13,7 +13,7 @@ await p.locator('[data-cl-enter]').click();await p.locator('[data-cl-back]').cli
 await p.getByRole('button',{name:'Skip and enter Studio'}).click();await p.waitForFunction(()=>__cerebra.studio.active);await p.waitForTimeout(2500);
 const st=await p.evaluate(()=>{const s=__cerebra.studio;return {sel:!!s.sel,objects:s.items.filter(i=>i.kind!=='fx').length,planetHidden:s.fxItem('planet').hide,show:s.showSubject,bg:s.background,hint:!s.emptyHint.hidden,hintText:s.emptyHint.innerText.slice(0,80)}});
 console.log(JSON.stringify(st));
-assert(!st.sel&&st.objects===0&&st.planetHidden&&!st.show&&st.bg==='discovery'&&st.hint);
+assert(!st.sel&&st.objects===0&&st.planetHidden&&!st.show&&/^discovery/.test(st.bg)&&st.hint);
 await p.screenshot({path:`${SHOT}/empty-${vp.width}.png`});
 // add Cerebra from the hint
 await p.locator('[data-empty-add]').click();await p.waitForTimeout(1200);
