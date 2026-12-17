@@ -16,7 +16,7 @@ Run after structural refactors and before calling a release complete.
 - Fixture: `docs/qa/animated-background-ui.cjs` (VP env for 1440x900, 390x844, 820x1180, 844x390). Report emulation vs real device honestly.
 
 ## Studio default empty canvas
-- First entry: no selection, no objects, planet hidden, "Crimson void" background, Layers shows only the hidden Cerebra row, empty-state card visible.
+- First entry: no selection, no objects, planet hidden, "Crimson void" background (no HUD/particle layer), heading "No planet yet", Layers shows only the hidden Cerebra row, empty-state card visible.
 - Add Cerebra / another world from the card or the dock select reveals it and hides the card; Undo/Redo, Reset canvas and project restore keep the empty state consistent; opening from the Atelier with a world still shows that world; empty export shows the background.
 - Hub/guide page backdrop (navy, crimson haze, dotted floor, horizon) legible at desktop/mobile/landscape. Fixture: `docs/qa/studio-empty-canvas-ui.cjs`.
 
